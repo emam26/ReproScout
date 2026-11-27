@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { CodeBlock } from "./CodeBlock";
 import {
   cloneCommands,
-  documentationLinks,
+  documentationGroups,
   installCommands,
   preflightCommands,
   prerequisiteCommands,
@@ -12,37 +12,40 @@ import {
 } from "./content";
 
 const ledgerRows = [
-  { status: "\u2713 Verified", tone: "ok", text: "Python 3.11 requirement detected and satisfied in sandbox" },
-  { status: "\u2713 Verified", tone: "ok", text: "Declared dependencies installed without error" },
-  { status: "\u2715 Missing", tone: "bad", text: "System tool required by setup docs is not present" },
-  { status: "\u25D0 Partial", tone: "warn", text: "Lightweight import check passed for 2 of 3 modules" },
-  { status: "? Unverified", tone: "unk", text: "GPU-dependent steps were not checked" },
+  { check: "Python runtime", status: "Verified", tone: "ok", text: "Python 3.11 available in the sandbox" },
+  { check: "Dependencies", status: "Verified", tone: "ok", text: "Declared packages installed" },
+  { check: "System tool", status: "Missing", tone: "bad", text: "A documented prerequisite is absent" },
+  { check: "Import checks", status: "Partial", tone: "warn", text: "2 of 3 modules imported" },
+  { check: "GPU workflow", status: "Unverified", tone: "unk", text: "GPU steps remain unchecked" },
 ] as const;
 
 export function HeroSection() {
   return (
     <div className="hero" id="top">
       <div className="wrap hero-grid">
-        <div>
-          <h1>Check the environment before you chase the result.</h1>
-          <p className="lede">ReproScout inspects a research repository, prepares its setup in a bounded Docker sandbox, and writes a report of what worked, what failed, and what is still unverified.</p>
+        <div className="hero-content">
+          <h1>Check a research repo’s <span>setup.</span></h1>
+          <p className="lede">Run an environment preflight in Docker. ReproScout records what installed, which checks passed, and what still blocks setup.</p>
           <div className="cta">
-            <a className="btn btn-primary" href="#install">Install from source</a>
-            <a className="btn btn-quiet" href={repositoryUrl} rel="noreferrer" target="_blank">View on GitHub</a>
+            <a className="btn btn-primary" href="#install">Get started <span aria-hidden="true">→</span></a>
+            <a className="btn btn-quiet" href="#outputs">Explore reports</a>
           </div>
         </div>
-        <figure aria-label="Illustrative evidence ledger" className="ledger" style={{ margin: 0 }}>
-          <div className="ledger-bar"><b>environment-report.md</b><span>OWNER/REPOSITORY @ pinned revision</span></div>
+        <figure aria-label="Illustrative evidence ledger" className="ledger">
+          <div className="ledger-bar">
+            <strong>environment-report.md</strong>
+            <span>Example report</span>
+          </div>
+          <div className="ledger-source"><code>OWNER/REPOSITORY</code><span>Pinned revision</span></div>
           <ol>
             {ledgerRows.map((row) => (
-              <li key={row.text}>
+              <li key={row.check}>
+                <span className="ledger-check"><strong>{row.check}</strong><span>{row.text}</span></span>
                 <span className={`st ${row.tone}`}>{row.status}</span>
-                <span className="t">{row.text}</span>
               </li>
             ))}
           </ol>
-          <div className="verdict">Assessment: <b>PARTIAL</b>. One prerequisite blocks full readiness.</div>
-          <span className="tag">Schematic example for illustration. Not output from a real run.</span>
+          <figcaption className="verdict"><strong>Partial readiness</strong><span>One missing tool blocks full setup.</span></figcaption>
         </figure>
       </div>
     </div>
@@ -74,7 +77,7 @@ export function WorkflowSection() {
     <section aria-labelledby="how-h" className="s" id="how">
       <div className="wrap">
         <div className="head">
-          <h2 id="how-h">Three stages, one evidence trail.</h2>
+          <h2 id="how-h">How preflight works</h2>
           <p className="sec-intro">Every assessment starts by recording the repository and the exact revision it used.</p>
         </div>
         <div aria-label="Workflow stages" className="track" role="tablist">
@@ -103,7 +106,7 @@ export function WorkflowSection() {
             <ul>{stage.items.map((item) => <li key={item}>{item}</li>)}</ul>
           </div>
         ))}
-        <p className="note">The control flow and verifier decide status. LLM output never establishes success.</p>
+        <p className="note">The verifier assigns status from command results, expected files, and environment checks.</p>
       </div>
     </section>
   );
@@ -138,10 +141,19 @@ export function InstallationSection() {
     <section aria-labelledby="in-h" className="s" id="install">
       <div className="wrap">
         <div className="head">
-          <h2 id="in-h">Install from a source checkout.</h2>
-          <p className="sec-intro">ReproScout is not presented as a PyPI package. Python 3.11 or later is required.</p>
+          <h2 id="in-h">Install and run a preflight</h2>
+          <p className="sec-intro">Install the CLI from source, then run it against a public repository.</p>
         </div>
         <div className="install-grid">
+          <aside aria-labelledby="install-prerequisites" className="aside">
+            <h3 id="install-prerequisites">Before you install</h3>
+            <dl>
+              <div><dt>Python 3.11+</dt><dd>Required for the CLI.</dd></div>
+              <div><dt>Git</dt><dd>Used to clone the source checkout.</dd></div>
+              <div><dt>Docker</dt><dd>Install separately for sandboxed preflight. ReproScout reuses a healthy runtime.</dd></div>
+            </dl>
+            <p>Native Windows and macOS setup still needs platform verification.</p>
+          </aside>
           <ol className="steps">
             <li>
               <div>
@@ -187,8 +199,13 @@ export function InstallationSection() {
             <li>
               <div>
                 <h3>Check your prerequisites</h3>
-                <p><code>doctor</code> is read-only and <code>--dry-run</code> changes nothing. <code>setup</code> asks for consent before any install action.</p>
+                <p><code>doctor</code> checks your machine. The dry run shows what setup would do.</p>
                 <CodeBlock command={prerequisiteCommands} copyLabel="Copy prerequisite commands" />
+                <details className="setup-details">
+                  <summary>Install missing tools if needed</summary>
+                  <p>Setup asks for your approval before installing anything.</p>
+                  <CodeBlock command="reproscout setup" copyLabel="Copy setup command" />
+                </details>
               </div>
             </li>
             <li>
@@ -199,14 +216,6 @@ export function InstallationSection() {
               </div>
             </li>
           </ol>
-          <aside aria-label="Before you install" className="aside">
-            <h3>Good to know</h3>
-            <ul>
-              <li>Docker is a separate prerequisite for sandboxed work. Installing the CLI does not install or validate it.</li>
-              <li>A running, healthy Docker runtime is reused, not reinstalled.</li>
-              <li>Native Windows and macOS install paths still need direct platform verification.</li>
-            </ul>
-          </aside>
         </div>
       </div>
     </section>
@@ -237,8 +246,8 @@ export function ReportsSection() {
     <section aria-labelledby="out-h" className="s" id="outputs">
       <div className="wrap">
         <div className="head">
-          <h2 id="out-h">Three files you can hand to a person or an agent.</h2>
-          <p className="sec-intro">A completed preflight writes these to its run output. The directory is configurable.</p>
+          <h2 id="out-h">Read the preflight results</h2>
+          <p className="sec-intro">A completed preflight writes a report, structured evidence, and an agent handoff to its run directory.</p>
         </div>
         <div className="out-grid">
           <div aria-label="Report files" aria-orientation="vertical" className="filelist" role="tablist">
@@ -264,14 +273,12 @@ export function ReportsSection() {
             {reportTabs.map((report, index) => (
               <div aria-labelledby={`t-${report.id}`} className="panel" hidden={selected !== index} id={`p-${report.id}`} key={report.id} role="tabpanel">
                 <div className="body">
-                  <dl>
-                    <dt>What it is</dt><dd>{report.whatItIs}</dd>
-                    <dt>{index === 0 ? "What it separates" : "What it holds"}</dt><dd>{report.whatItSeparates}</dd>
-                  </dl>
+                  <h3>{report.name}</h3>
+                  <p>{report.whatItIs}</p>
+                  <dl><dt>Contents</dt><dd>{report.whatItSeparates}</dd></dl>
                 </div>
               </div>
             ))}
-            <span className="tag" style={{ borderTop: "1px solid var(--rule)" }}>Descriptions follow the project README. Consult a real run for exact contents.</span>
           </div>
         </div>
       </div>
@@ -284,24 +291,22 @@ export function ScopeSection() {
     <section aria-labelledby="sc-h" className="s" id="scope">
       <div className="wrap">
         <div className="head">
-          <h2 id="sc-h">What it does, and what it does not claim.</h2>
+          <h2 id="sc-h">Understand preflight scope</h2>
         </div>
         <div className="scope">
           <div className="yes">
-            <h3>Available in the repository</h3>
+            <h3>What preflight checks</h3>
             <dl>
               <div className="row"><dt>Environment preflight</dt><dd>Detects requirements, dependencies, system tools, and missing prerequisites.</dd></div>
               <div className="row"><dt>Isolated execution</dt><dd>Controlled Docker runs for permitted setup and lightweight checks.</dd></div>
               <div className="row"><dt>Optional reasoning</dt><dd>Configured LLM providers can interpret instructions and errors.</dd></div>
-              <div className="row"><dt>Interfaces</dt><dd>Python CLI and documented control surfaces.</dd></div>
             </dl>
           </div>
           <div className="no">
-            <h3>Not claimed</h3>
+            <h3>What needs separate evidence</h3>
             <dl>
-              <div className="row"><dt>Reproduced research results</dt><dd>Preflight checks environment readiness, not experiments or paper claims.</dd></div>
-              <div className="row"><dt>A PyPI release</dt><dd>Install from source for now.</dd></div>
-              <div className="row"><dt>Perfect isolation</dt><dd>The sandbox is defense in depth, and configuration alone is not proof it works.</dd></div>
+              <div className="row"><dt>Research results</dt><dd>Experiments, training, and paper claims require an explicit audit and their own verification.</dd></div>
+              <div className="row"><dt>Isolation guarantees</dt><dd>The Docker sandbox is one layer of protection. Review its policy and configuration before running sensitive workloads.</dd></div>
             </dl>
           </div>
         </div>
@@ -315,16 +320,25 @@ export function DocumentationSection() {
     <section aria-labelledby="dc-h" className="s" id="docs">
       <div className="wrap">
         <div className="head">
-          <h2 id="dc-h">Read the docs, then read the source.</h2>
-          <p className="sec-intro">Contributions are welcome within the documented scope and safety model.</p>
+          <h2 id="dc-h">Documentation</h2>
         </div>
-        <ul className="docs">
-          {documentationLinks.map((link) => (
-            <li key={link.label}>
-              <a href={link.href} rel="noreferrer" target="_blank">{link.label}<span>{link.detail}</span></a>
-            </li>
+        <div className="docs">
+          {documentationGroups.map((group) => (
+            <div className="docs-group" key={group.title}>
+              <h3>{group.title}</h3>
+              <ul>
+                {group.links.map((link) => (
+                  <li key={link.path}>
+                    <a href={`${repositoryUrl}/blob/main/${link.path}`} rel="noreferrer" target="_blank">
+                      <span><strong>{link.label}</strong><span>{link.detail}</span></span>
+                      <span aria-hidden="true" className="external-arrow" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   );

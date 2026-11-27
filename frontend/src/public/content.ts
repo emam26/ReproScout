@@ -1,7 +1,7 @@
 export const repositoryUrl = "https://github.com/emam26/ReproScout";
 export const navigation = [
+  { id: "install", label: "Quick start" },
   { id: "how", label: "How it works" },
-  { id: "install", label: "Install" },
   { id: "outputs", label: "Reports" },
   { id: "scope", label: "Scope" },
   { id: "docs", label: "Docs" },
@@ -24,7 +24,6 @@ export const installCommands = {
 export const prerequisiteCommands = [
   "reproscout doctor",
   "reproscout setup --dry-run",
-  "reproscout setup",
 ].join("\n");
 
 export const preflightCommands = "reproscout preflight https://github.com/OWNER/REPOSITORY";
@@ -89,12 +88,27 @@ export const reportTabs = [
   },
 ] as const;
 
-export const documentationLinks = [
-  { href: `${repositoryUrl}/blob/main/docs/CLI.md`, label: "CLI reference", detail: "Command contracts" },
-  { href: `${repositoryUrl}/blob/main/docs/ARCHITECTURE.md`, label: "Architecture", detail: "How it fits together" },
-  { href: `${repositoryUrl}/blob/main/docs/DOCKER_SANDBOX.md`, label: "Docker sandbox", detail: "Read before sensitive use" },
-  { href: `${repositoryUrl}/blob/main/docs/PROJECT_SPEC.md`, label: "Project specification", detail: "Scope" },
-  { href: `${repositoryUrl}/blob/main/docs/DIAGNOSTICS.md`, label: "Diagnostics", detail: "Failure handling" },
-  { href: `${repositoryUrl}/blob/main/docs/ROADMAP.md`, label: "Roadmap", detail: "Planned work" },
-  { href: `${repositoryUrl}/blob/main/CONTRIBUTING.md`, label: "Contributing guide", detail: "Start here" },
+export const documentationGroups = [
+  {
+    title: "Run and troubleshoot",
+    links: [
+      { path: "docs/CLI.md", label: "CLI reference", detail: "Commands, flags, and examples" },
+      { path: "docs/DIAGNOSTICS.md", label: "Diagnostics", detail: "Understand setup failures" },
+    ],
+  },
+  {
+    title: "Understand the agent",
+    links: [
+      { path: "docs/ARCHITECTURE.md", label: "Architecture", detail: "Control flow and verification" },
+      { path: "docs/DOCKER_SANDBOX.md", label: "Docker sandbox", detail: "Isolation policy and limits" },
+      { path: "docs/PROJECT_SPEC.md", label: "Project specification", detail: "Goals, inputs, and outputs" },
+    ],
+  },
+  {
+    title: "Work on ReproScout",
+    links: [
+      { path: "CONTRIBUTING.md", label: "Contributing guide", detail: "Set up a development checkout" },
+      { path: "docs/ROADMAP.md", label: "Roadmap", detail: "Completed and planned work" },
+    ],
+  },
 ] as const;

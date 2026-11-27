@@ -3,7 +3,7 @@ export function PublicFooter() {
   return (
     <footer>
       <div className="wrap">
-        <span>ReproScout Â· MIT License</span>
+        <span>ReproScout · MIT License</span>
         <ul>
           <li><a href={repositoryUrl} rel="noreferrer" target="_blank">GitHub</a></li>
           <li><a href={`${repositoryUrl}/blob/main/CONTRIBUTING.md`} rel="noreferrer" target="_blank">Contributing</a></li>

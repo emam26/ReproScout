@@ -16,7 +16,7 @@ export default function PublicSite() {
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return undefined;
-    const sections = ["top", "how", "install", "outputs", "scope", "docs"]
+    const sections = ["top", "install", "how", "outputs", "scope", "docs"]
       .map((id) => document.getElementById(id))
       .filter((section): section is HTMLElement => section !== null);
     const observer = new IntersectionObserver(
@@ -37,8 +37,8 @@ export default function PublicSite() {
       <PublicHeader activeSection={activeSection} onNavigate={setActiveSection} />
       <main id="main">
         <HeroSection />
-        <WorkflowSection />
         <InstallationSection />
+        <WorkflowSection />
         <ReportsSection />
         <ScopeSection />
         <DocumentationSection />

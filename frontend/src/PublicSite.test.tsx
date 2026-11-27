@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import PublicSite from "./PublicSite";
 
 const visibleInstallationCommands = () => [...document.querySelectorAll<HTMLElement>(".steps .code")]
-  .filter((panel) => !panel.hidden)
+  .filter((panel) => !panel.hidden && !panel.closest("details:not([open])"))
   .map((panel) => panel.querySelector("code")?.textContent ?? "");
 
 describe("public site", () => {
@@ -12,11 +12,12 @@ describe("public site", () => {
     vi.restoreAllMocks();
   });
 
-  it("matches the reference structure and preserves the public boundary", () => {
+  it("presents onboarding, evidence, and reference links within the public boundary", () => {
     render(<PublicSite />);
 
-    expect(screen.getByRole("heading", { name: "Check the environment before you chase the result." })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Install from a source checkout." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Check a research repo’s setup." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Install and run a preflight" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "#install");
     expect(screen.getByRole("figure", { name: "Illustrative evidence ledger" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "ReproScout compass" })).toHaveAttribute("alt", "ReproScout compass");
     expect(screen.queryByText(/Open-source Python CLI, MIT licensed/i)).not.toBeInTheDocument();
@@ -26,7 +27,7 @@ describe("public site", () => {
       "href",
       "https://github.com/emam26/ReproScout",
     );
-    expect(screen.getByRole("link", { name: /Docker sandboxRead before sensitive use/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Docker sandbox.*Isolation policy and limits/i })).toHaveAttribute(
       "href",
       "https://github.com/emam26/ReproScout/blob/main/docs/DOCKER_SANDBOX.md",
     );
@@ -51,9 +52,9 @@ describe("public site", () => {
     expect(menu).toHaveAttribute("aria-controls", "nav");
     fireEvent.click(menu);
     expect(menu).toHaveAttribute("aria-expanded", "true");
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: "How it works" }));
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Quick start" }));
 
-    fireEvent.click(screen.getByRole("link", { name: "Install" }));
+    fireEvent.click(screen.getByRole("link", { name: "Quick start" }));
     expect(menu).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(menu);
     fireEvent.keyDown(document, { key: "Escape" });
@@ -105,18 +106,22 @@ describe("public site", () => {
     expect(document.activeElement).toBe(verify);
   });
 
-  it("keeps all four installation steps visible and the default uv panel non-empty", () => {
+  it("keeps the default quick start visible and separates optional setup from the checks", () => {
     render(<PublicSite />);
 
     expect(visibleInstallationCommands()).toEqual([
       "git clone https://github.com/emam26/ReproScout.git\ncd ReproScout",
       "uv tool install --editable .",
-      "reproscout doctor\nreproscout setup --dry-run\nreproscout setup",
+      "reproscout doctor\nreproscout setup --dry-run",
       "reproscout preflight https://github.com/OWNER/REPOSITORY",
     ]);
     expect(document.getElementById("p-uv")).not.toBeNull();
     expect(document.getElementById("p-uv")).not.toHaveAttribute("hidden");
     expect(document.getElementById("p-uv")?.textContent).toContain("uv tool install --editable .");
+    const optionalSetup = screen.getByText("Install missing tools if needed");
+    expect(optionalSetup.closest("details")).not.toHaveAttribute("open");
+    fireEvent.click(optionalSetup);
+    expect(visibleInstallationCommands()).toContain("reproscout setup");
   });
 
   it("switches installation methods, restores uv, and copies the displayed command", async () => {
@@ -127,7 +132,7 @@ describe("public site", () => {
     });
     render(<PublicSite />);
 
-    const install = screen.getByRole("region", { name: "Install from a source checkout." });
+    const install = screen.getByRole("region", { name: "Install and run a preflight" });
     const uvTab = within(install).getByRole("tab", { name: "uv" });
     fireEvent.keyDown(uvTab, { key: "ArrowRight" });
     expect(within(install).getByRole("tab", { name: "venv + pip" })).toHaveAttribute("aria-selected", "true");
@@ -158,7 +163,7 @@ describe("public site", () => {
     });
     render(<PublicSite />);
 
-    const install = screen.getByRole("region", { name: "Install from a source checkout." });
+    const install = screen.getByRole("region", { name: "Install and run a preflight" });
     const copyButton = within(install).getByRole("button", { name: "Copy uv installation commands" });
     fireEvent.click(copyButton);
 
@@ -192,8 +197,8 @@ describe("public site", () => {
     Reflect.deleteProperty(window, "IntersectionObserver");
     render(<PublicSite />);
 
-    expect(screen.getByRole("heading", { name: "Three stages, one evidence trail." })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Three files you can hand to a person or an agent." })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Install from a source checkout." })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "How preflight works" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Read the preflight results" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Install and run a preflight" })).toBeVisible();
   });
 });

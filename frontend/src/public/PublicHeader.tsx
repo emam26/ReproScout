@@ -68,7 +68,7 @@ export function PublicHeader({ activeSection, onNavigate }: PublicHeaderProps) {
             {navigation.map((item, index) => (
               <li key={item.id}>
                 <a
-                  aria-current={activeSection === item.id ? "true" : undefined}
+                  aria-current={activeSection === item.id ? "location" : undefined}
                   className="nl"
                   href={`#${item.id}`}
                   onClick={() => navigate(item.id)}
@@ -79,8 +79,8 @@ export function PublicHeader({ activeSection, onNavigate }: PublicHeaderProps) {
               </li>
             ))}
             <li>
-              <a className="btn btn-quiet" href={repositoryUrl} onClick={() => setMenuOpen(false)} rel="noreferrer" style={{ minHeight: "2.5rem", padding: ".4rem 1rem" }} target="_blank">
-                GitHub
+              <a aria-label="View on GitHub" className="btn btn-quiet repo-link" href={repositoryUrl} onClick={() => setMenuOpen(false)} rel="noreferrer" target="_blank">
+                GitHub <span aria-hidden="true" className="external-arrow" />
               </a>
             </li>
           </ul>
